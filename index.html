@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>unread-one · Leo Valenti</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --accent:#8B0000; --accent-soft:#f6eaea; --accent-mid:#b8585a;
+  --bg:#f4f2f0; --card:#ffffff; --line:#ebe7e4;
+  --ink:#1f1d1c; --name:#3b3836; --sub:#8a8481; --faint:#b9b3af;
+  --chatbg:#ece6e3;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:#2a2222;background:radial-gradient(circle at 30% 20%,#4a2a2a,#1c1616 70%);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.phone{width:100%;max-width:400px;height:100vh;height:100dvh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:520px){.phone{height:820px;max-height:94vh;border-radius:42px;border:10px solid #111;box-shadow:0 30px 80px rgba(0,0,0,.55)}}
+.statusbar{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:600;background:var(--card)}
+.statusbar .icons{letter-spacing:3px;font-size:11px}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--card)}
+.screen::-webkit-scrollbar{width:0}
+.topbar{position:sticky;top:0;z-index:5;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:12px 20px 10px}
+.topbar h1{font-size:21px;font-weight:800;letter-spacing:-.4px}
+.topbar .brand{font-size:11px;color:var(--sub);font-weight:600;letter-spacing:.5px}
+.tabbar{flex:none;display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--faint);font-weight:600}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button.on{color:var(--accent)}
+.badge{min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+
+/* avatar */
+.av{flex:none;width:46px;height:46px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff}
+.av.lg{width:62px;height:62px;border-radius:23px;font-size:22px}
+.av.xl{width:96px;height:96px;border-radius:36px;font-size:34px;border:3px solid rgba(255,255,255,.7)}
+.av.sm{width:38px;height:38px;border-radius:14px;font-size:14px}
+
+/* friends list */
+.me{display:flex;align-items:center;gap:14px;padding:8px 20px 16px;cursor:pointer}
+.row{display:flex;align-items:center;gap:13px;padding:9px 20px;cursor:pointer}
+.row:active,.me:active{background:#faf7f6}
+.row .t{flex:1;min-width:0}
+.nm{font-weight:700;color:var(--name);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music{flex:none;max-width:120px;border:1px solid var(--line);border-radius:20px;padding:4px 9px;font-size:10.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{padding:16px 20px 6px;font-size:11.5px;color:var(--sub);font-weight:600;border-top:1px solid var(--line);margin-top:6px}
+.love{margin:4px 16px 10px;border-radius:20px;padding:14px;background:linear-gradient(135deg,#fbf3f1,#f3e3e3);display:flex;align-items:center;gap:13px;cursor:pointer;border:1px solid #efdcdc}
+.love .dday{margin-left:auto;text-align:right}
+.love .dday b{display:block;font-size:19px;color:var(--accent);font-weight:800;letter-spacing:-.5px}
+.love .dday span{font-size:10.5px;color:var(--sub)}
+
+/* chat list */
+.cl{display:flex;gap:13px;padding:10px 20px;cursor:pointer;align-items:center}
+.cl:active{background:#faf7f6}
+.cl .t{flex:1;min-width:0}
+.cl .r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:11px;color:var(--faint)}
+.cl .cnt{font-size:12px;color:var(--faint);font-weight:500;margin-left:4px}
+.grpav{flex:none;width:46px;height:46px;border-radius:17px;background:#f1edeb;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px;overflow:hidden}
+.grpav i{border-radius:7px;font-style:normal;font-size:9px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center}
+
+/* alert list */
+.al{display:flex;gap:13px;padding:11px 20px;cursor:pointer;align-items:center}
+.al:active{background:#faf7f6}
+.al .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;background:#f3efed}
+
+/* views */
+.view{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:20}
+.view.open{transform:none}
+.vhead{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.96)}
+.vhead .back{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.vhead .back svg{width:22px;height:22px}
+.vhead .ttl{flex:1;min-width:0;font-weight:700;font-size:16px;color:var(--name);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vhead .ttl small{font-weight:500;color:var(--faint);font-size:13px;margin-left:5px}
+.msgs{flex:1;overflow-y:auto;background:var(--chatbg);padding:8px 12px 18px}
+.msgs::-webkit-scrollbar{width:0}
+.date{text-align:center;margin:16px 0 10px}
+.date span{display:inline-block;background:rgba(60,40,40,.13);color:#5a5250;font-size:11px;padding:4px 12px;border-radius:12px;font-weight:500}
+.m{display:flex;gap:8px;margin-top:3px;align-items:flex-start}
+.m.first{margin-top:11px}
+.m .sp{width:38px;flex:none}
+.m .body{display:flex;flex-direction:column;max-width:74%}
+.m .who{font-size:12px;color:var(--name);font-weight:600;margin:0 0 4px 2px}
+.m .line{display:flex;align-items:flex-end;gap:5px}
+.b{background:#fff;padding:8px 12px;border-radius:4px 16px 16px 16px;font-size:14px;line-height:1.48;word-break:break-word;white-space:pre-wrap}
+.m:not(.first) .b{border-radius:16px}
+.meta{font-size:10px;color:#8d8582;flex:none;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}
+.meta .u{color:var(--accent);font-weight:700;font-size:10.5px}
+.m.mine{justify-content:flex-end}
+.m.mine .body{align-items:flex-end}
+.m.mine .line{flex-direction:row-reverse}
+.m.mine .b{background:var(--accent);color:#fff;border-radius:16px 4px 16px 16px}
+.m.mine:not(.first) .b{border-radius:16px}
+.m.mine .meta{align-items:flex-start}
+/* special */
+.photo{width:190px;border-radius:14px;overflow:hidden;background:#fff}
+.photo .img{height:150px;background:linear-gradient(135deg,#e9dedb,#d6c6c2);display:flex;align-items:center;justify-content:center;font-size:30px;opacity:.85}
+.photo .cap{font-size:12px;padding:7px 10px;color:#5a5250}
+.sticker{padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.55);border:1.5px dashed #c9bcb8;font-size:12.5px;color:#6a6260;max-width:190px;text-align:center}
+.sticker .e{font-size:28px;display:block;margin-bottom:2px}
+.card{width:210px;border-radius:16px;overflow:hidden;background:#fff}
+.card .top{padding:13px 14px;display:flex;align-items:center;gap:10px}
+.card .top .ci{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.card .top b{display:block;font-size:15px}
+.card .top span{font-size:11.5px;color:var(--sub)}
+.card .bot{border-top:1px solid var(--line);font-size:11px;color:var(--faint);padding:7px 14px}
+.m.mine .card .top{background:var(--accent);color:#fff}
+.m.mine .card .top span{color:rgba(255,255,255,.75)}
+.m.mine .card .top .ci{background:rgba(255,255,255,.18)}
+.m .card .top .ci{background:#f3eded}
+.inputbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.inputbar .f{flex:1;background:#f3f0ee;border-radius:20px;padding:9px 14px;font-size:13px;color:var(--faint)}
+.inputbar .s{width:34px;height:34px;border-radius:50%;background:#eee6e4;display:flex;align-items:center;justify-content:center;color:#fff}
+/* alert feed */
+.feed{flex:1;overflow-y:auto;background:var(--bg);padding:6px 14px 20px}
+.nt{background:#fff;border-radius:18px;padding:14px 15px;margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.nt .h{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--faint);margin-bottom:6px}
+.nt .tag{font-size:12px;font-weight:700;color:var(--accent)}
+.nt .x{font-size:13.5px;line-height:1.55;color:#3d3937}
+.nt .lnk{display:block;margin-top:11px;text-align:center;padding:9px;border-radius:12px;background:#f5f1ef;font-size:12.5px;font-weight:600;color:#4b4543}
+/* profile */
+.prof{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;color:#fff;opacity:0;pointer-events:none;transition:opacity .25s;
+  background:linear-gradient(180deg,#5c1414 0%,#3a0e0e 55%,#1d0b0b 100%)}
+.prof.open{opacity:1;pointer-events:auto}
+.prof .x{position:absolute;top:14px;left:14px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff}
+.prof .mus{position:absolute;top:18px;right:16px;max-width:60%;padding:6px 12px;border-radius:20px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof .c{margin-top:auto;padding:0 28px 26px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.prof .pn{font-size:21px;font-weight:700;margin-top:14px;color:#ece6e4}
+.prof .ps{font-size:13.5px;color:rgba(255,255,255,.75);margin-top:7px;line-height:1.5}
+.prof .pr{font-size:11.5px;color:rgba(255,255,255,.55);margin-top:8px}
+.prof .acts{display:flex;gap:36px;border-top:1px solid rgba(255,255,255,.15);padding:18px 0 22px;justify-content:center;margin:0 20px}
+.prof .acts button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;color:rgba(255,255,255,.85)}
+.prof .acts svg{width:24px;height:24px}
+.empty{padding:60px 20px;text-align:center;color:var(--faint);font-size:13px}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="statusbar"><span id="clock">22:16</span><span class="icons">▂▄▆ ᯤ ▮▮▮</span></div>
+  <div class="screen" id="screen"></div>
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="friends" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>친구</button>
+    <button data-tab="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5c5 0 9 3.2 9 7.2s-4 7.2-9 7.2c-.9 0-1.7-.1-2.5-.3L5 20l.9-3.6C4.1 15 3 13 3 10.7 3 6.7 7 3.5 12 3.5z"/></svg>채팅</button>
+    <button data-tab="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>알림</button>
+    <button data-tab="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h10l4 4v13H5z"/><path d="M9 11h6M9 15h6"/></svg>메모</button>
+  </nav>
+  <div class="view" id="view"></div>
+  <div class="prof" id="prof"></div>
+</div>
+
+<script>
+const DATA = {"profile": "나: 레오 바렌티\n상대: 플로렌스 로세티 / 내 사랑 플로렌스 🌸💍\n시작일: 2026.09.08\n상태메시지: 바렌티 부인과 함께하는 삶. (개인 용무는 메신저 확인 늦습니다)\n프로필 음악: Stand by Me - Ben E. King\n상대 상태메시지: 여보 사랑해 (੭ ˃̶͈̀ ω ˂̶͈́)੭⁾⁾ 💛\n상대 프로필 음악: Love Story - Taylor Swift\n포인트색: #8B0000\n친구: 한재이 · 비서 겸 대원 · J (행정) · 칼퇴하고 싶다... 부장님 제발 서류 결재 좀 · ♪일하기 싫어 - 직장인밴드\n친구: 단테 로마노 · 소속 대원 · 로마노 (C스쿼드) · 훈련 끝. 단백질 쉐이크 어디 갔냐\n친구: 마티스 모렐 · 소속 대원 · 모렐 (A스쿼드) · 잠수 중. 게이트 콜만 받음\n친구: 알라릭 보스 · 소속 대원 · 알라릭 (S스쿼드) · 이번 주 파티 초대장 뿌린다\n친구: 아야노코지 모모카 · 소속 대원 · 모모카 (B스쿼드) · 신상 단검 입고 대기 중 ✧ · ♪Electric Bloom - CyberPop\n친구: 카터 바렌티 · 친형 · 형 (카터) · 아버지 제사 일정 다음 주말이니까 늦지 마라\n친구: 줄리안 밀러 · 대학 동창 겸 고문 변호사 · 줄리안 · 혼전계약서 양식 보내뒀으니 확인 바람 · ♪Autumn in New York - Billie Holiday\n단톡: [공지] RED ZONE 작전·행정 본부방 · 레오 바렌티, 한재이, 단테 로마노, 마티스 모렐, 알라릭 보스, 아야노코지 모모카\n단톡: 바렌티 가문 가족방 · 레오 바렌티, 카터 바렌티, 형수님, 조카 루카스\n단톡: IGC LA 지부 디렉터 협의체 · 레오 바렌티, 실버슬롯 베를린 지부장, 크라운게이트 런던 디렉터, 블랙베일 담당관\n알림: Apex Black Card · 카드 결제\n알림: QuickPay Express · 간편결제\n알림: PrimeLogistics · 배송\n알림: Valenti Private Cellar · 혜택 광고\n알림: Gentlemen's Grooming Lab · 혜택 광고\n알림: Grand Luxe Hotel & Suite · 예약·인증\n알림: IGC 통합 보안 인증센터 · 고객센터", "us": "#방: 내 사랑 플로렌스 🌸💍\n@09.08\n08:15 내 사랑 플로렌스 🌸💍: 여보 잘 잤어요? 나 먼저 출근해요!\n08:17 레오 바렌티: 벌써 나갔어? 아침은 챙겨 먹고 나간 거야?\n08:20 내 사랑 플로렌스 🌸💍: 냉장고에 있는 요거트랑 딸기 먹었어요 ㅎㅎ\n12:40 내 사랑 플로렌스 🌸💍: (사진) 훈련장 앞에서 마시는 아이스 아메리카노\n12:42 레오 바렌티: 점심시간에 커피만 마시지 말고 밥 꼭 챙겨 먹어.\n18:30 레오 바렌티: 5분 뒤에 지하 3층 전용 주차장으로 내려가. 칼퇴한다.\n18:31 내 사랑 플로렌스 🌸💍: 넵! 뛰어갑니다 (이모티콘) 신나서 팔짝 뛰는 강아지\n@09.09\n09:10 내 사랑 플로렌스 🌸💍: 여보 오늘 회의 많아요?\n09:15 레오 바렌티: 오전 내내 IGC 쪽 화상 회의야. 벌써 보고 싶네.\n14:22 내 사랑 플로렌스 🌸💍: (이모티콘) 볼 콕 찌르는 토끼\n14:25 레오 바렌티: 30분만 기다려. 끝나자마자 전화할게.\n15:02 레오 바렌티: (통화) 보이스톡 14분\n19:05 레오 바렌티: 마트 들렀다가 갈 건데 저녁에 뭐 먹고 싶은 거 있어?\n19:08 내 사랑 플로렌스 🌸💍: 여보가 해주는 크림 파스타요!\n@09.10\n07:50 레오 바렌티: 어제 늦게 잤는데 괜찮아? 배는 안 아파?\n08:05 내 사랑 플로렌스 🌸💍: 조금 뻐근한데 괜찮아요 ㅎㅎ 여보 조심히 출근해요\n13:15 내 사랑 플로렌스 🌸💍: 단테가 오늘 훈련 빡세게 시켜요 ㅠㅠ\n13:18 레오 바렌티: 로마노 녀석한테 무리시키지 말라고 한마디 해둘게.\n18:45 레오 바렌티: 오늘 저녁은 나가서 먹자. 조용한 데 예약해 뒀어.\n@09.11\n10:30 내 사랑 플로렌스 🌸💍: (사진) 대기실에서 찍은 거울 셀카\n10:33 레오 바렌티: 예쁘다. 근데 문 잠긴 데서 찍은 거 맞지?\n10:35 내 사랑 플로렌스 🌸💍: 당연하죠! 여보랑 한 약속인데 ㅎ\n17:40 레오 바렌티: 오늘 한재이가 서류를 산더미처럼 쌓아놔서 30분만 늦을 것 같아.\n17:45 내 사랑 플로렌스 🌸💍: 알겠어요! 나 먼저 집 가서 씻고 기다릴게요\n@09.12\n11:20 내 사랑 플로렌스 🌸💍: 여보 나 지금 백화점인데 이거 사도 돼요?\n11:21 내 사랑 플로렌스 🌸💍: (사진) 크림색 캐시미어 가디건\n11:23 레오 바렌티: 사. 내 카드 들고 나갔지?\n11:24 레오 바렌티: (송금) 2,000달러\n11:25 내 사랑 플로렌스 🌸💍: 앗 카드 있는데 왜 또 보내요 ㅋㅋㅋ 고마워요 여보 💛\n20:10 레오 바렌티: 집 앞이야. 문 열어줘, 양손에 짐이 가득해서.\n@09.13\n13:00 레오 바렌티: 잘 잤어, 내 사랑? 점심 차려놓고 잠깐 본부 들렀다 올게.\n13:25 내 사랑 플로렌스 🌸💍: 네! 푹 잤어요 ㅎㅎ 조심히 다녀와요\n16:40 내 사랑 플로렌스 🌸💍: 여보 언제 와요 심심해...\n16:42 레오 바렌티: 이제 출발해. 가는 길에 딸기 타르트 사 갈게.\n21:15 내 사랑 플로렌스 🌸💍: (이모티콘) 하트 뿅뿅 날리는 강아지\n@09.14\n08:40 레오 바렌티: 오늘 날씨 쌀쌀하니까 겉옷 꼭 챙겨 입고 나가.\n08:45 내 사랑 플로렌스 🌸💍: 넵! 오늘도 화이팅해요 우리 신랑님\n12:10 레오 바렌티: 점심 맛있게 먹어.\n15:50 레오 바렌티: 주얼리 살롱에서 반지 각인 시안 최종 확인 연락 왔어. (안읽음)\n15:51 레오 바렌티: 퇴근하고 같이 보자. 사랑해. (안읽음)\n#방: 나와의 채팅\n@09.08\n14:10 나: 플로렌스 왼손 약지 호수 재확인 (각인: R & F · 2026.07.16)\n@09.09\n19:20 나: 생필품 장보기 - 화이트 프리지아 꽃다발, 올리브 오일, 딸기, 디카페인 원두\n@09.11\n11:05 나: 다음 주 주말 단테 로마노 타 주 정찰 파견 결재 올리기 (방해 금지)\n@09.12\n16:30 나: 드레스룸 겨울 외투 공간 확보 및 스팀 케어기 점검\n@09.14\n10:00 나: 카터 형한테 이번 주말 가족 제사 불참 통보 (플로렌스 컨디션 우선)", "people": "#방: 바렌티 가문 가족방\n@09.08\n10:15 형수님: 레오 도련님, 요즘 뉴스 보니까 레드 존이 조용하질 않던데 식사는 잘 챙겨 드시나요?\n10:22 레오 바렌티: 형수님, 저는 잘 지냅니다. 걱정하지 마세요.\n10:25 조카 루카스: 삼촌!! 저 어제 친구들이랑 레드 존 C급 게이트 생중계 봤는데 단테 선수 미쳤던데요 ㅋㅋㅋ\n10:28 카터 바렌티: 녀석아, 삼촌 일하는 데서 그런 소리 하지 마라. 레오, 주말에 본가 들를 수 있냐?\n10:35 레오 바렌티: 이번 주는 일정이 좀 있어서 어렵겠습니다. 다음 주에 뵙겠습니다.\n@09.11\n19:40 형수님: (사진) 오븐에서 갓 구운 애플파이\n19:42 형수님: 주말에 못 오신다니 아쉽네요. 루카스가 삼촌 드린다고 한 판 더 구웠어요.\n19:45 조카 루카스: 삼촌 요즘 연애하신다는 소문 있던데 진짜예요?? 아빠가 절대 말하지 말랬는데\n19:47 카터 바렌티: 루카스 바렌티. 입 닫고 공부나 해.\n19:50 레오 바렌티: 파이 맛있어 보이네요, 형수님. 루카스, 쓸데없는 소문 신경 쓰지 마라.\n@09.13\n11:00 카터 바렌티: 어머니 산소 벌초는 내가 사람 시켜서 끝내뒀다.\n11:15 레오 바렌티: 고마워, 형. 비용은 형 계좌로 보낼게.\n11:16 레오 바렌티: (송금) 1,000달러\n11:20 카터 바렌티: 됐다, 뭘 이런 걸 보내고 그래. 몸이나 챙겨라.\n#방: 형 (카터)\n@09.09\n16:10 형 (카터): 야, 너 요즘 상태메시지가 왜 그 모양이냐. 바렌티 부인은 누구야?\n16:18 레오 바렌티: 조용히 해. 아직 정식으로 인사드릴 단계는 아니니까.\n16:20 형 (카터): 마흔일곱 먹도록 소식 없다가 갑자기 결혼이라도 하겠다는 거냐?\n16:25 레오 바렌티: 그럴 생각으로 만나는 사람이야. 때 되면 데려갈게.\n@09.12\n14:00 형 (카터): 다음 주말 아버지 제사다. 이번엔 빠지지 말고 얼굴 비춰라.\n14:15 레오 바렌티: 알겠어. 일정 조율해 볼게.\n@09.14\n10:05 레오 바렌티: 형, 미안한데 이번 주말 제사도 못 갈 것 같아.\n10:12 형 (카터): 또? 무슨 급한 게이트라도 터졌냐?\n10:15 레오 바렌티: 아니. 그 사람 컨디션이 안 좋아서 옆에 있어야 해.\n10:20 형 (카터): ...허. 레오 바렌티가 여자 때문에 집안 제사를 다 빠지네. 알았다, 잘 챙겨줘라.\n#방: 줄리안\n@09.08\n15:30 줄리안: 바렌티 디렉터님, 메일로 보낸 혼전계약서 초안은 읽어보셨나?\n15:35 레오 바렌티: 읽었어. 근데 내 쪽에 유리한 조항은 다 빼.\n15:37 줄리안: 뭐? 야, 내가 네 고문 변호사지 자선사업가냐?\n15:40 레오 바렌티: 그 사람한테 불리한 건 한 줄도 넣지 마. 내가 다 줄 거니까.\n15:42 줄리안: 아주 콩깍지가 단단히 씌었구만. 알았다, 수정해서 다시 보낼게.\n@09.10\n20:10 줄리안: 술 한잔할래? 나 지금 베벌리힐스 바에 있는데.\n20:15 레오 바렌티: 거절한다.\n20:16 줄리안: 왜, 또 칼퇴해서 신부님 모시러 갔냐?\n20:20 레오 바렌티: 당연하지. 부러우면 너도 장가가든가.\n20:21 줄리안: (이모티콘) 어이없어서 헛웃음 짓는 신사\n@09.13\n17:05 줄리안: 아까 보석상 근처에서 네 차 본 것 같은데 기분 탓인가?\n17:12 레오 바렌티: 기분 탓일 거야. 나 지금 산타모니카 집이니까.\n17:15 줄리안: (통화) 보이스톡 4분\n17:20 줄리안: 반지 사이즈 맞춘다고 며칠 밤을 샜다는 얘긴 못 들은 걸로 해줄게. 축하한다, 친구.", "work": "#방: [공지] RED ZONE 작전·행정 본부방\n@09.08\n09:00 레오 바렌티: 금주 작전 일정 공지합니다. B스쿼드는 내일 오전 10시 다운타운 C급 게이트 현장 대기, A스쿼드는 오프 시즌 개인 장비 점검 보고서 오늘 18시까지 제출하세요.\n09:02 한재이: 넵 디렉터님. 행정팀에서 점검표 양식 전체 배포 완료했습니다요.\n09:15 단테 로마노: 난 점검 안 함. 칼 멀쩡함.\n09:17 레오 바렌티: 로마노, 규정이다. 제출 안 하면 이번 주말 경기 출전 승인 보류한다.\n09:20 단테 로마노: 꼰대 진짜 귀찮게 구네... 알았다고.\n@09.10\n14:00 레오 바렌티: 단테 로마노, 훈련 도중 장비 파손 건 시말서 작성해서 퇴근 전까지 집무실로 가져와.\n14:05 단테 로마노: 훈련용 더미가 약해 빠진 게 내 탓임? \n14:08 레오 바렌티: 소리 지르게 만들지 말고 가져와라. 세 번째 경고다.\n14:10 한재이: (이모티콘) 벽 뒤에서 눈치 보는 다람쥐\n14:12 아야노코지 모모카: 단테 선배 또 시작이네... 디렉터님 혈압약 챙겨드세요.\n@09.12\n17:30 한재이: [긴급 공지] 프론트라인 중계팀 요청으로 내일 14시 인터뷰 일정 30분 앞당겨졌습니다.\n17:35 알라릭 보스: 난 늦잠 잘 거라 패스~\n17:40 레오 바렌티: 알라릭, 스폰서십 걸려 있는 인터뷰다. 지각 시 벌금 규정대로 공제한다. 전원 13:20분까지 미디어룸 집합.\n17:42 마티스 모렐: 확인.\n#방: J (행정)\n@09.09\n10:30 한재이: Boss, IGC 감찰국에서 이번 분기 바운티 헌터 단속 협조 공문 내려왔습니다요.\n10:35 레오 바렌티: 서류 책상 위에 둬. 오후 미팅 끝나고 검토하지.\n10:36 한재이: 그리고... 결재판에 플로렌스 대원 유급 병가 서류도 같이 올려뒀습니다.\n10:40 레오 바렌티: ...그래. 병가 사유는 개인 건강 관리로 처리해 둬.\n10:42 한재이: 넵! (이모티콘) 입술에 지퍼 채우는 고양이\n@09.11\n16:15 한재이: Boss, 오늘 17시에 잡혀 있던 에너지 드링크 스폰서 미팅 40분으로 단축 가능할 것 같습니다요.\n16:18 레오 바렌티: 수고했어. 나머지 서류는 내일 아침에 볼 테니 먼저 퇴근해.\n16:20 한재이: 진짜요?! 칼퇴 감사합니다요!! 충성충성!!\n@09.14\n11:20 한재이: 저기 Boss... 아까 주얼리 살롱에서 디렉터님 개인 직통 번호로 연락 달라는 메모가 왔었는데요.\n11:25 레오 바렌티: 내가 알아서 통화할 테니 신경 쓰지 마.\n11:26 한재이: 넵, 일절 관여하지 않겠습니다요! 부디 평화로운 주말 되시길...\n#방: 로마노 (C스쿼드)\n@09.09\n19:30 단테 로마노: 야 꼰대.\n19:45 레오 바렌티: 직급 붙여라, 로마노. 무슨 일이지.\n19:47 단테 로마노: 플로렌스 걔 왜 오늘 훈련 안 나왔냐? 아침부터 코빼기도 안 보이던데.\n19:50 레오 바렌티: 컨디션 난조로 정식 병가 승인했다. 네가 신경 쓸 일 아니다.\n19:52 단테 로마노: 하, 수상하네. 걔한테서 요즘 이상한 냄새 나던데 아저씨 뭐 아는 거 있음?\n19:55 레오 바렌티: 훈련에나 집중해. 내일 기록 미달이면 다음 주 파견 보낸다.\n@09.11\n11:10 단테 로마노: 주말에 타 주 D급 게이트 정찰 파견 명단에 내 이름 왜 박혀있음? 돌았음?\n11:15 레오 바렌티: 현장 감각 유지 차원이다. 불만 있으면 IGC에 이의 제기하든가.\n11:18 단테 로마노: 씨발 진짜 개유치하네. 나 엿먹이려고 일부러 보낸 거지?\n11:22 레오 바렌티: 욕설 1회 추가. 보고서나 성실히 작성해 와라.\n@09.13\n22:10 단테 로마노: (사진) 타 주 모텔 앞 편의점 맥주\n22:12 단테 로마노: 게이트 존나 시시해서 10분 만에 끝남. 복귀하면 집무실 부수러 간다.\n22:30 레오 바렌티: 방해 금지 모드로 전환된 사용자입니다. 메시지는 확인할 수 없습니다.\n22:31 단테 로마노: 아 차단 박았네 진짜 돌았나 ㅋㅋㅋㅋㅋ\n#방: IGC LA 지부 디렉터 협의체\n@09.08\n11:00 실버슬롯 베를린 지부장: 금번 오프 시즌 친선전 일정 조율 건으로 각 팀 디렉터 회의 소집 요청합니다.\n11:15 크라운게이트 런던 디렉터: 이번 주 목요일 오후 2시 화상 회의 가능한지요?\n11:20 레오 바렌티: 레드 존 참석 가능합니다.\n11:25 블랙베일 담당관: 참석.\n@09.10\n16:00 IGC 사무국: [공지] 프론트라인 차기 시즌 중계권 배분율 확정안 송부의 건.\n16:10 레오 바렌티: 수신 확인했습니다. 레드 존 지분율 관련 일부 조항 수정 요구안 내일 오전 회신하겠습니다.\n16:15 실버슬롯 베를린 지부장: 바렌티 디렉터, 여전히 숫자에 칼 같으시군요.\n16:18 레오 바렌티: 소속 대원들 몫을 지키는 게 제 업무니까요.\n@09.14\n15:00 IGC 사무국: 차주 월요일 게이트 안전 규정 개정안 최종 서명식 있습니다.\n15:10 크라운게이트 런던 디렉터: 확인 완료.\n15:12 레오 바렌티: 서명 위임장 제출하고 온라인으로 참석하겠습니다.", "alert": "#알림: Apex Black Card\n@09.08\n12:55 [결제 승인] Apex Black Card | 레*바 고객님, 09/08 12:55 [일시불] 48,000원 결제 완료. 가맹점: 산타모니카 파머스 마켓 (신용카드 끝자리 8004) | 이용내역 확인\n@09.10\n20:30 [결제 승인] Apex Black Card | 레*바 고객님, 09/10 20:30 [일시불] 320,000원 결제 완료. 가맹점: 라 메종 프라이빗 다이닝 (신용카드 끝자리 8004) | 영수증 보기\n@09.12\n11:22 [가족카드 승인] Apex Black Card | 플*로 고객님(가족카드), 09/12 11:22 [일시불] 1,450,000원 결제 완료. 가맹점: 베벌리힐스 백화점 명품관 (신용카드 끝자리 8011) | 이용내역 확인\n@09.14\n15:45 [결제 승인] Apex Black Card | 레*바 고객님, 09/14 15:45 [일시불] 8,500,000원 결제 완료. 가맹점: 살롱 드 주얼리 베벌리힐스 (신용카드 끝자리 8004) | 영수증 보기\n#알림: QuickPay Express\n@09.09\n19:15 [간편결제 완료] | QuickPay 머니 78,500원이 정상 결제되었습니다. 사용처: 프리미엄 고메 마켓 (잔액: 3,421,500원) | 상세내역 보기\n@09.11\n12:20 [간편결제 완료] | 등록 계좌에서 35,000원이 자동 출금 결제되었습니다. 사용처: 블루보틀 커피 산타모니카점 | 영수증 보기\n@09.13\n16:35 [간편결제 완료] | QuickPay 머니 52,000원이 정상 결제되었습니다. 사용처: 르 파티시에 생딸기 타르트 본점 | 상세내역 보기\n#알림: PrimeLogistics\n@09.09\n14:10 [배송 완료] 문 앞 배송 | 레*바 고객님, 주문하신 [생화 당일배송] 화이트 프리지아 꽃다발 및 화병 세트 상품이 산타모니카 펜트하우스 문 앞에 안전하게 배송되었습니다. | 배송 사진 확인\n@09.12\n09:30 [배송 출발] 집화 완료 | 고객님이 주문하신 프리미엄 캐시미어 블랭킷 (차콜 그레이) 상품이 오늘 14~16시 사이에 도착할 예정입니다. (배송기사: 마*스) | 실시간 위치추적\n@09.13\n11:40 [배송 완료] 경비실 보관 | 레*바 고객님, 주문하신 유기농 디카페인 원두 1kg 및 드립백 세트 상품 배송이 완료되었습니다. | 수령 확인\n#알림: Valenti Private Cellar\n@09.08\n11:00 [VIP 단독] 보르도 그랑 크뤼 2015 빈티지 입고 안내 | 레오 바렌티 VIP 회원님만을 위한 한정 수량 프라이빗 옥션이 오픈되었습니다. 연인과의 특별한 기념일에 어울리는 프리미엄 와인을 최대 20% 우대 혜택으로 만나보세요. | 셀러 컬렉션 보기\n@09.12\n18:00 [주말 특가] 신혼 & 홈파티 페어링 와인 기획전 | 깊어가는 가을밤, 펜트하우스의 로맨틱한 디너를 완성할 최고급 샴페인 & 화이트 와인 페어링 라인업을 지금 확인하세요. | 기획전 바로가기\n#알림: Gentlemen's Grooming Lab\n@09.10\n10:00 [가을 정기 프로모션] 두피 안티에이징 집중 케어 앰플 | 스트레스와 불규칙한 생활로 지친 40대 남성을 위한 프리미엄 고농축 두피 활력 앰플 3+1 패키지! 구매 시 시그니처 우드 헤어 브러쉬를 증정합니다. | 혜택 받으러 가기\n@09.14\n09:30 [맞춤 추천] 클래식 포마드 & 스팀 쉐이빙 밤 재입고 | 바렌티 고객님께서 자주 찾으시는 무향 스팀 쉐이빙 진정 크림이 재입고되었습니다. 품절 전 장바구니를 확인하세요. | 상품 확인하기\n#알림: Grand Luxe Hotel & Suite\n@09.09\n17:00 [예약 확정 안내] 프라이빗 다이닝 룸 | 레오 바렌티 고객님, 09/10(화) 19:30 그랜드 럭스 호텔 32층 프라이빗 글라스 룸 예약이 완료되었습니다. (예약번호: GL-260910-88, 인원: 성인 2명) | 예약 상세 내역\n@09.10\n18:00 [방문 당일 안내] | 오늘 19:30 고객님의 다이닝 예약이 예정되어 있습니다. 지하 1층 발렛 파킹 라운지를 무료로 이용하실 수 있습니다. (요청사항: 조용하고 프라이빗한 창가 좌석 반영 완료) | 오시는 길\n#알림: IGC 통합 보안 인증센터\n@09.08\n09:12 [보안 인증 완료] 기기 로그인 | RED ZONE 디렉터 단말기(ID: IGC-004-RZ-001)에서 생체 인증 및 2차 OTP 인증이 정상 처리되었습니다. (접속 IP: 192.168.0.***) | 로그인 기록 확인\n@09.11\n16:40 [1:1 문의 답변 완료] | [문의번호: Q-89211] 접수하신 '소속 대원 유급 병가 행정 코드 수정 및 전산 비공개 처리 건'에 대한 감찰 행정과의 검토 및 승인 처리가 완료되었습니다. 상세 내용은 포털에서 확인 바랍니다. | 답변 확인하기\n@09.14\n14:00 [정기 보안 점검 안내] | 4대 팀 디렉터 전용 암호화 통신망의 정기 보안 업데이트가 금일 24:00부터 02:00까지 진행됩니다. 해당 시간 동안 비상 핫라인은 수동 모드로 전환됩니다. | 공지사항 전문\n```**"};
+const ME = '레오 바렌티';
+const MY_ALIASES = ['레오 바렌티','나'];
+
+/* ---------- parse ---------- */
+const P = {}; const friends = []; const groups = []; const alertNames = [];
+DATA.profile.split('\n').forEach(l=>{
+  const i=l.indexOf(': '); if(i<0) return;
+  const k=l.slice(0,i).trim(), v=l.slice(i+2).trim();
+  if(k==='친구'){const f=v.split(' · ');friends.push({name:f[0],role:f[1],room:f[2],status:f[3]||'',music:(f[4]||'').replace(/^♪/,'')});}
+  else if(k==='단톡'){const f=v.split(' · ');groups.push({name:f[0],members:(f[1]||'').split(', ')});}
+  else if(k==='알림'){const f=v.split(' · ');alertNames.push({name:f[0],kind:f[1]||''});}
+  else P[k]=v;
+});
+const [partnerName, partnerRoom] = (P['상대']||'').split(' / ');
+
+function parseRooms(txt, marker, withSender){
+  const out=[]; let cur=null, date='';
+  (txt||'').split('\n').forEach(l=>{
+    if(l.startsWith(marker)){cur={name:l.slice(marker.length).trim(),msgs:[]};out.push(cur);date='';return;}
+    const d=l.match(/^@(\d{2}\.\d{2})/); if(d){date=d[1];return;}
+    if(!cur) return;
+    if(withSender){
+      const m=l.match(/^(\d{1,2}:\d{2}) (.+?): (.*)$/);
+      if(m) cur.msgs.push({date,time:m[1],sender:m[2].trim(),text:m[3]});
+    }else{
+      const m=l.match(/^(\d{1,2}:\d{2}) (.*)$/);
+      if(m) cur.msgs.push({date,time:m[1],text:m[2]});
+    }
+  });
+  return out;
+}
+const rooms=[...parseRooms(DATA.us,'#방: ',true),...parseRooms(DATA.people,'#방: ',true),...parseRooms(DATA.work,'#방: ',true)];
+const alerts=parseRooms(DATA.alert,'#알림: ',false);
+const memoRoom=rooms.find(r=>r.name==='나와의 채팅');
+const chatRooms=rooms.filter(r=>r!==memoRoom);
+const groupNames=new Set(groups.map(g=>g.name));
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PALETTE=['#6f5d58','#8c7a6b','#5d6b73','#7a6f86','#6b7a66','#8a6f6f','#5f6f7f','#9a8478','#6e6a82','#7d6e5c'];
+function hue(s){let h=0;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return PALETTE[h%PALETTE.length];}
+function initial(n){const t=n.replace(/[\[\]()]/g,'').replace(/^(공지|IGC)\s*/,'').trim();return [...t][0]||'?';}
+function avatar(n,size='',bg){
+  if(n===partnerRoom||n===partnerName) bg='linear-gradient(135deg,#e9b8bd,#c9868d)';
+  if(n===ME||n==='나') bg='linear-gradient(135deg,#5c1414,#2b0b0b)';
+  return `<div class="av ${size}" style="background:${bg||hue(n)}">${esc(initial(n===partnerRoom?partnerName:n))}</div>`;
+}
+const isMine=s=>MY_ALIASES.includes(s);
+const fmtDate=d=>{if(!d)return'';const[mm,dd]=d.split('.');const dt=new Date(2026,+mm-1,+dd);return `2026년 ${+mm}월 ${+dd}일 ${'일월화수목금토'[dt.getDay()]}요일`;};
+const last=r=>r.msgs[r.msgs.length-1];
+const stamp=r=>{const m=last(r);return m?m.date+' '+m.time.padStart(5,'0'):'';};
+function preview(t){
+  t=t.replace(/\s*\(안읽음\)\s*$/,'');
+  const sp=t.match(/^\((사진|이모티콘|송금|통화)\)\s*(.*)$/);
+  if(sp) return ({'사진':'사진을 보냈습니다.','이모티콘':'이모티콘을 보냈습니다.','송금':'송금 '+sp[2],'통화':'📞 '+sp[2]})[sp[1]];
+  return t;
+}
+function friendByRoom(n){return friends.find(f=>f.room===n);}
+function roomByName(n){return chatRooms.find(r=>r.name===n);}
+const dday=(()=>{const s=(P['시작일']||'').split('.').map(Number);if(s.length<3)return null;const st=new Date(s[0],s[1]-1,s[2]);const now=new Date();now.setHours(0,0,0,0);return Math.floor((now-st)/864e5)+1;})();
+
+/* ---------- tabs ---------- */
+const screen=document.getElementById('screen');
+let tab='friends';
+function render(){
+  if(tab==='friends') renderFriends();
+  else if(tab==='chats') renderChats();
+  else if(tab==='alerts') renderAlerts();
+  else renderMemo();
+  screen.scrollTop=0;
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+}
+document.getElementById('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;render();});
+
+function renderFriends(){
+  let h=`<div class="topbar"><h1>친구</h1><span class="brand">unread-one</span></div>
+  <div class="me" data-prof="me">${avatar(ME,'lg')}<div class="t" style="flex:1;min-width:0"><div class="nm" style="font-size:17px">${esc(P['나']||ME)}</div><div class="st">${esc(P['상태메시지']||'')}</div></div>${P['프로필 음악']?`<span class="music">♪ ${esc(P['프로필 음악'])}</span>`:''}</div>`;
+  if(partnerName){
+    h+=`<div class="sec" style="border:0;margin:0;padding-top:4px">연인</div>
+    <div class="love" data-prof="partner">${avatar(partnerRoom,'')}<div style="min-width:0;flex:1"><div class="nm">${esc(partnerRoom)}</div><div class="st">${esc(P['상대 상태메시지']||'')}</div></div><div class="dday"><b>D+${dday??''}</b><span>since ${esc(P['시작일']||'')}</span></div></div>`;
+  }
+  h+=`<div class="sec">친구 ${friends.length}</div>`;
+  friends.forEach((f,i)=>{
+    h+=`<div class="row" data-prof="f${i}">${avatar(f.name)}<div class="t"><div class="nm">${esc(f.name)} <span style="font-weight:500;color:var(--faint);font-size:12px">${esc(f.role)}</span></div><div class="st">${esc(f.status)}</div></div>${f.music?`<span class="music">♪ ${esc(f.music)}</span>`:''}</div>`;
+  });
+  h+=`<div class="sec">단체 채팅방 ${groups.length}</div>`;
+  groups.forEach(g=>{h+=`<div class="row" data-room="${esc(g.name)}">${grpAv(g.members)}<div class="t"><div class="nm">${esc(g.name)}</div><div class="st">${esc(g.members.join(', '))}</div></div></div>`;});
+  h+='<div style="height:20px"></div>';
+  screen.innerHTML=h;
+}
+function grpAv(mem){return `<div class="grpav">${mem.filter(m=>!isMine(m)).slice(0,4).map(m=>`<i style="background:${hue(m)}">${esc(initial(m))}</i>`).join('')}</div>`;}
+
+function renderChats(){
+  const list=[...chatRooms].sort((a,b)=>stamp(b).localeCompare(stamp(a)));
+  let h=`<div class="topbar"><h1>채팅</h1><span class="brand">${list.length} rooms</span></div>`;
+  list.forEach(r=>{
+    const m=last(r); const g=groups.find(x=>x.name===r.name);
+    const unread=r.msgs.filter(x=>/\(안읽음\)\s*$/.test(x.text)).length;
+    h+=`<div class="cl" data-room="${esc(r.name)}">${g?grpAv(g.members):avatar(r.name)}<div class="t"><div class="nm">${esc(r.name)}${g?`<span class="cnt">${g.members.length}</span>`:''}</div><div class="st">${esc(m?preview(m.text):'')}</div></div><div class="r"><span>${m?esc(m.date+'  '+m.time):''}</span>${unread?`<span style="font-size:10.5px;color:var(--accent);font-weight:700">안읽음 ${unread}</span>`:''}</div></div>`;
+  });
+  screen.innerHTML=h;
+}
+const ALERT_IC={'카드 결제':'💳','간편결제':'⚡','배송':'📦','혜택 광고':'🎁','예약·인증':'🏨','고객센터':'🛡️'};
+function renderAlerts(){
+  let h=`<div class="topbar"><h1>알림</h1><span class="brand">${alerts.length} channels</span></div>`;
+  alerts.forEach(a=>{
+    const kind=(alertNames.find(x=>x.name===a.name)||{}).kind||''; const m=last(a);
+    h+=`<div class="al" data-alert="${esc(a.name)}"><div class="ic">${ALERT_IC[kind]||'🔔'}</div><div style="flex:1;min-width:0"><div class="nm">${esc(a.name)} <span style="font-weight:500;color:var(--faint);font-size:11.5px">${esc(kind)}</span></div><div class="st">${esc(m?m.text.split(' | ')[0]:'')}</div></div><div style="font-size:11px;color:var(--faint);flex:none">${m?esc(m.date):''}</div></div>`;
+  });
+  screen.innerHTML=h;
+}
+function renderMemo(){
+  let h=`<div class="topbar"><h1>메모</h1><span class="brand">나와의 채팅</span></div>`;
+  if(!memoRoom){screen.innerHTML=h+'<div class="empty">메모가 없습니다</div>';return;}
+  [...memoRoom.msgs].reverse().forEach(m=>{
+    h+=`<div class="nt" style="margin:10px 16px 0;background:#faf8f7;border:1px solid var(--line)"><div class="h"><span class="tag">${esc(fmtDate(m.date).replace(/^2026년 /,''))}</span><span>${esc(m.time)}</span></div><div class="x">${esc(m.text)}</div></div>`;
+  });
+  screen.innerHTML=h+'<div style="height:20px"></div><div class="row" data-room="나와의 채팅" style="justify-content:center;color:var(--sub);font-size:12.5px">채팅방으로 보기 ›</div><div style="height:16px"></div>';
+}
+
+/* ---------- chat view ---------- */
+const view=document.getElementById('view');
+const BACK=`<button class="back" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+function bubble(m,mine){
+  let t=m.text, unread=false;
+  if(/\(안읽음\)\s*$/.test(t)){unread=true;t=t.replace(/\s*\(안읽음\)\s*$/,'');}
+  const sp=t.match(/^\((사진|이모티콘|송금|통화)\)\s*(.*)$/);
+  let inner;
+  if(!sp) inner=`<div class="b">${esc(t)}</div>`;
+  else if(sp[1]==='사진') inner=`<div class="photo"><div class="img">📷</div><div class="cap">${esc(sp[2])}</div></div>`;
+  else if(sp[1]==='이모티콘') inner=`<div class="sticker"><span class="e">${/강아지/.test(sp[2])?'🐶':/토끼/.test(sp[2])?'🐰':/고양이/.test(sp[2])?'🐱':/다람쥐/.test(sp[2])?'🐿️':/신사/.test(sp[2])?'🎩':'✨'}</span>${esc(sp[2])}</div>`;
+  else if(sp[1]==='송금') inner=`<div class="card"><div class="top"><div class="ci">💸</div><div><b>${esc(sp[2])}</b><span>송금</span></div></div><div class="bot">QuickPay Express</div></div>`;
+  else inner=`<div class="card"><div class="top"><div class="ci">📞</div><div><b>${esc(sp[2].replace(/^보이스톡\s*/,''))}</b><span>보이스톡</span></div></div><div class="bot">통화 종료</div></div>`;
+  return {inner,unread};
+}
+function openRoom(name){
+  const r=rooms.find(x=>x.name===name); if(!r) return;
+  const g=groups.find(x=>x.name===name);
+  let h=`<div class="vhead">${BACK}<div class="ttl">${esc(name)}${g?`<small>${g.members.length}</small>`:''}</div></div><div class="msgs" id="msgs">`;
+  let pd='', ps='', pt='';
+  r.msgs.forEach((m,i)=>{
+    if(m.date!==pd){h+=`<div class="date"><span>${esc(fmtDate(m.date))}</span></div>`;pd=m.date;ps='';}
+    const mine=isMine(m.sender);
+    const first=m.sender!==ps;
+    const nx=r.msgs[i+1];
+    const showTime=!nx||nx.sender!==m.sender||nx.time!==m.time||nx.date!==m.date;
+    const {inner,unread}=bubble(m,mine);
+    const meta=`<div class="meta">${unread?'<span class="u">1</span>':''}${showTime?esc(m.time):''}</div>`;
+    if(mine) h+=`<div class="m mine ${first?'first':''}"><div class="body"><div class="line">${inner}${meta}</div></div></div>`;
+    else h+=`<div class="m ${first?'first':''}">${first?avatar(m.sender,'sm'):'<div class="sp"></div>'}<div class="body">${first?`<div class="who">${esc(m.sender)}</div>`:''}<div class="line">${inner}${meta}</div></div></div>`;
+    ps=m.sender; pt=m.time;
+  });
+  h+=`</div><div class="inputbar"><div class="f">메시지 입력</div><div class="s">↑</div></div>`;
+  showView(h,'msgs');
+}
+function openAlert(name){
+  const a=alerts.find(x=>x.name===name); if(!a) return;
+  let h=`<div class="vhead">${BACK}<div class="ttl">${esc(name)}</div></div><div class="feed" id="msgs">`;
+  let pd='';
+  a.msgs.forEach(m=>{
+    if(m.date!==pd){h+=`<div class="date"><span>${esc(fmtDate(m.date))}</span></div>`;pd=m.date;}
+    const parts=m.text.split(' | ').map(s=>s.trim());
+    const tagM=parts[0].match(/^\[([^\]]+)\]\s*(.*)$/);
+    const tag=tagM?tagM[1]:''; const head=tagM?tagM[2]:parts[0];
+    const body=parts.slice(1, parts.length>2?-1:undefined).join(' · ');
+    const link=parts.length>2?parts[parts.length-1]:'';
+    h+=`<div class="nt"><div class="h"><span class="tag">${esc(tag)}</span><span>${esc(m.time)}</span></div><div class="x">${head?`<b>${esc(head)}</b><br>`:''}${esc(body)}</div>${link?`<span class="lnk">${esc(link)}</span>`:''}</div>`;
+  });
+  h+='</div>';
+  showView(h,'msgs',true);
+}
+function showView(h,scrollId,top){
+  view.innerHTML=h; requestAnimationFrame(()=>view.classList.add('open'));
+  const s=document.getElementById(scrollId); if(s) s.scrollTop=top?0:s.scrollHeight;
+  if(location.hash!=='#v') history.pushState({v:1},'','#v');
+}
+function closeView(){view.classList.remove('open');}
+view.addEventListener('click',e=>{if(e.target.closest('[data-close]')){history.state&&history.state.v?history.back():closeView();}});
+window.addEventListener('popstate',()=>{closeView();closeProf();});
+
+/* ---------- profile ---------- */
+const prof=document.getElementById('prof');
+function openProf(key){
+  let n,st,mu,role='',room=null,bg;
+  if(key==='me'){n=P['나']||ME;st=P['상태메시지'];mu=P['프로필 음악'];role='나';room='나와의 채팅';}
+  else if(key==='partner'){n=partnerName;st=P['상대 상태메시지'];mu=P['상대 프로필 음악'];role=partnerRoom;room=partnerRoom;bg='linear-gradient(180deg,#7a3a42 0%,#4a1a22 55%,#22100f 100%)';}
+  else{const f=friends[+key.slice(1)];n=f.name;st=f.status;mu=f.music;role=f.role+' · '+f.room;room=f.room;}
+  const av=key==='partner'?avatar(partnerRoom,'xl'):avatar(n===P['나']?ME:n,'xl');
+  prof.style.background=bg||'';
+  prof.innerHTML=`<button class="x" data-pclose>✕</button>${mu?`<div class="mus">♪ ${esc(mu)}</div>`:''}
+  <div class="c">${av}<div class="pn">${esc(n)}</div><div class="ps">${esc(st||'')}</div><div class="pr">${esc(role)}</div></div>
+  <div class="acts"><button data-goroom="${esc(room||'')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5c5 0 9 3.2 9 7.2s-4 7.2-9 7.2c-.9 0-1.7-.1-2.5-.3L5 20l.9-3.6C4.1 15 3 13 3 10.7 3 6.7 7 3.5 12 3.5z"/></svg>${key==='me'?'나와의 채팅':'1:1 채팅'}</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>통화</button></div>`;
+  prof.classList.add('open');
+}
+function closeProf(){prof.classList.remove('open');}
+prof.addEventListener('click',e=>{
+  if(e.target.closest('[data-pclose]')) closeProf();
+  const g=e.target.closest('[data-goroom]'); if(g&&g.dataset.goroom&&rooms.find(r=>r.name===g.dataset.goroom)){closeProf();openRoom(g.dataset.goroom);}
+});
+
+/* ---------- delegation ---------- */
+screen.addEventListener('click',e=>{
+  const p=e.target.closest('[data-prof]'); if(p) return openProf(p.dataset.prof);
+  const r=e.target.closest('[data-room]'); if(r) return openRoom(r.dataset.room);
+  const a=e.target.closest('[data-alert]'); if(a) return openAlert(a.dataset.alert);
+});
+render();
+</script>
+</body>
+</html>
